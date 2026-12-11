@@ -288,7 +288,11 @@ public sealed class OverlayInput(ulong overlayHandle)
 }
 
 /// <summary>Describes where a ray intersected an overlay.</summary>
-/// <param name="UV">The normalized texture coordinate at the hit point.</param>
+/// <param name="UV">
+/// The normalized coordinate at the hit point.
+/// X increases from left to right, and Y increases from bottom to top.
+/// The overlay mouse scale determines the aspect ratio of the rectangle over which these coordinates are normalized.
+/// </param>
 /// <param name="Normal">The surface normal at the hit point.</param>
 /// <param name="Point">The hit point in tracking-space coordinates.</param>
 /// <param name="Distance">The distance from the ray origin to the hit point.</param>
