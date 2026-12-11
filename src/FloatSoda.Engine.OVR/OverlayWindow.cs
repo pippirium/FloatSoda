@@ -92,20 +92,18 @@ public class OverlayWindow : IEngineWindow
     /// <summary>
     /// 描画先テクスチャをリサイズし、ピクセル幅と物理密度（dots per meter）から
     /// オーバーレイの物理幅（WidthInMeters = width / dpm）を更新します。
-    /// ダッシュボードのマウススケールにはテクスチャのピクセルサイズを渡します。
-    /// SteamVRはこの縦横比からダッシュボードパネルの高さを決めるため、(1,1) のような
-    /// 正規化値を渡すとパネルが正方形になり、テクスチャが上下の帯つきで表示されて
-    /// マウス座標も中央へ圧縮されます。
+    /// マウススケールにはテクスチャのピクセルサイズを渡します。
+    /// SteamVRはこの縦横比からダッシュボードパネルの高さと movable オーバーレイの交差判定形状を決めます。
+    /// (1,1) のような正規化値を渡すと形状が正方形扱いになります。
+    /// ダッシュボードではテクスチャが上下の帯つきで表示されてマウス座標も中央へ圧縮され、
+    /// movable では交差判定形状がテクスチャの縦横比と一致しなくなります。
     /// </summary>
     public void Resize(SkiaSharp.SKSizeI size)
     {
         _renderer.Resize(size.Width, size.Height);
         Overlay.WidthInMeters.Value = _dpm.ToMeters(size.Width);
 
-        if (PointerSource is OverlayMouseRawPointerSource)
-        {
-            Overlay.Input.SetMouseScale(size.Width, size.Height);
-        }
+        Overlay.Input.SetMouseScale(size.Width, size.Height);
     }
 
     /// <summary>このウィンドウの生ポインター入力源を取得します。</summary>

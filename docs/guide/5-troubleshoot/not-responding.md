@@ -32,10 +32,10 @@
 
 各項目の理由は次のとおりです。
 
-- 窓の種類: ポインターの座標は、`DashboardWindow` では SteamVR のレーザー(マウスイベント)から、`WorldSpaceWindow` と `DeviceTrackedWindow` では `ControllerRayPointerSource` のコントローラーレイのポーリングから届きます(追跡: #182)。movable の窓に入れるときは、コントローラーのレイが当たっていて、左トリガーを押していることを確かめます。デスクトップの窓で反応しても、オーバーレイで反応する証明にはなりません。
+- 窓の種類: ポインターの座標は、`DashboardWindow` では SteamVR のレーザー(マウスイベント)から、`WorldSpaceWindow` と `DeviceTrackedWindow` では `ControllerRayPointerSource` のコントローラーレイのポーリングから届きます(追跡: #182)。movable の窓に入れるときは、コントローラーのレイが当たっていて、そのコントローラーのトリガーを押していることを確かめます。デスクトップの窓で反応しても、オーバーレイで反応する証明にはなりません。
 - 押す範囲: `Behaviour` の既定は `HitTestBehaviour.DeferToChild` で、子が押された位置を受け取れる範囲でだけ反応します。`ColoredBox` と `Text` は自分の範囲全体で受け取りますが、`Padding` や `SizedBox` の余白は受け取りません。空白を含む領域全体で反応させるには、`Behaviour = HitTestBehaviour.Opaque` を指定します。
 - 重なり: `Stack` などで重ねたウィジェットの上側に、`AbsorbPointer` や `Opaque` の `GestureDetector` があると、下側に入力が届きません。入力を素通りさせたい上側のウィジェットは、`IgnorePointer` で包みます。
-- `OnTap`: 押した時点ではなく、離した時点でタップが成立して呼ばれます。押したまま 18 ピクセル(`GestureConstants.TouchSlop`)を超えて動かすと、タップは成立せず、`OnTap` は呼ばれません。そのとき `OnPanUpdate` などを指定していれば、ドラッグとして扱われます。
+- `OnTap`: 押した時点ではなく、離した時点でタップが成立して呼ばれます。既定では、押したまま 18 ピクセル(`GestureConstants.TouchSlop`)を超えて動かすと、タップは成立せず、`OnTap` は呼ばれません。そのとき `OnPanUpdate` などを指定していれば、ドラッグとして扱われます。VR のコントローラーレイのように照準が揺れる入力では、`GestureConstants.TouchSlopOverride` で大きめの値を指定できます。
 
 ```csharp
 new GestureDetector
@@ -57,7 +57,7 @@ new GestureDetector
 <details>
 <summary>できなかったら</summary>
 
-ダッシュボード以外で押したい場合は、直せません。ポインタ座標の接続が未対応の制約です(追跡: #182)。操作が要る画面を `DashboardWindow` に置いてください。ほかの制約は、リファレンスの [できないこと・まだ使えないもの](../../reference/limitations.md) にあります。
+ダッシュボード以外では、コントローラーのレイを対象に向け、そのコントローラーのトリガーで押します。ほかの制約は、リファレンスの [できないこと・まだ使えないもの](../../reference/limitations.md) にあります。
 
 上の 4 点を確かめて必要な修正をしても反応しないときは、[それでも直らないとき](#それでも直らないとき) へ進みます。
 
@@ -149,7 +149,7 @@ app.CreateWindow(new DashboardWindow
 
 ## ほかの種類のオーバーレイで試した場合
 
-`WorldSpaceWindow` や `DeviceTrackedWindow` で押せないときは、コントローラーのレイと左トリガーを確かめます。この 2 種類では、`ControllerRayPointerSource` がレイを毎フレーム交差させてポインターの座標を作り、押す操作が左トリガーだけになります(追跡: #182)。押しても反応しないときは、レイが当たっているかとトリガーを確認してください。3 種類の違いは [オーバーレイの種類と選び方](../4-build/mechanics/overlay-types.md) にあります。
+`WorldSpaceWindow` や `DeviceTrackedWindow` で押せないときは、コントローラーのレイと、レイを当てているコントローラーのトリガーを確かめます。この 2 種類では、`ControllerRayPointerSource` がレイを毎フレーム交差させてポインターの座標を作り、押す操作には、レイを当てているコントローラーのトリガーを使います(追跡: #182)。押しても反応しないときは、レイが当たっているかとトリガーを確認してください。3 種類の違いは [オーバーレイの種類と選び方](../4-build/mechanics/overlay-types.md) にあります。
 
 ## それでも直らないとき
 
