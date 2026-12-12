@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using FloatSoda.Core;
 using FloatSoda.Engine;
 using FloatSoda.Engine.Abstractions.Scheduling;
@@ -294,7 +294,14 @@ public class FloatSodaApp : IDisposable
                 }
             );
 
-            _dispatcher.Register(EVREventType.VREvent_ProcessQuit, (in _) => _cts.Cancel());
+            _dispatcher.Register(
+                EVREventType.VREvent_ProcessQuit,
+                (in VREvent_t vrEvent) =>
+                {
+                    if (vrEvent.data.process.pid == (uint)Environment.ProcessId)
+                        _cts.Cancel();
+                }
+            );
 
             // 起動時にコントローラーが未接続だったDeviceTrackedWindowへ、接続/ロール確定を機に再適用する。
             _dispatcher.Register(

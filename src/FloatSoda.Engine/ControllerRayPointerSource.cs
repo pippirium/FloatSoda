@@ -66,7 +66,8 @@ public sealed class ControllerRayPointerSource : IRawPointerSource
     /// 交差ポール関数を直接指定するコンストラクター。テストおよび OpenVR 以外での再利用を想定します。
     /// </summary>
     /// <param name="tileSize">交差 UV をピクセル座標へ換算するための、描画先テクスチャの現在サイズを返す処理。</param>
-    /// <param name="pollers">1台ぶんの交差ポール関数のリスト。未ヒットのときは<see langword="null"/>を返します。</param>
+    /// <param name="pollers">1台ぶんの交差ポール関数のリスト。ヒット時は OpenVR の交差 UV（v は上端 0、下端 1）を返し、
+    /// 未ヒットのときは<see langword="null"/>を返します。</param>
     public ControllerRayPointerSource(
         Func<SKSizeI> tileSize,
         IReadOnlyList<Func<PointerData?>> pollers
@@ -141,9 +142,7 @@ public sealed class ControllerRayPointerSource : IRawPointerSource
 
     /// <summary>
     /// 交差 UV を描画先ローカルのピクセル座標（原点左上）へ変換します。
-    /// Dashboard 経路（<see cref="OverlayMouseRawPointerSource"/> 参照）と同様に、GL テクスチャの
-    /// ボトムアップ格納と SteamVR 表示時の v 軸反転が相殺されるため、UV は反転せずテクスチャサイズで
-    /// 拡大するだけとします。
+    /// OpenVR の交差 UV はテクスチャ UV と同じく v が上から下へ増えるため、そのまま拡大します。
     /// </summary>
     private static Offset ToLocalPosition(in PointerData data, in SKSizeI tile) =>
         new(data.X * tile.Width, data.Y * tile.Height);

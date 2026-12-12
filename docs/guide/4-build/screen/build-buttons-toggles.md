@@ -4,7 +4,7 @@
 
 ## ボタンが効くオーバーレイの種類
 
-今、ボタンやトグルは、どの種類のオーバーレイでも押せます。押し方は、`DashboardWindow` では SteamVR のレーザー、`WorldSpaceWindow` と `DeviceTrackedWindow` ではコントローラーのレイと左トリガーです(追跡: #182)。`DashboardWindow` 以外では、押す操作が左トリガーだけになる点に注意します。
+今、ボタンやトグルは、どの種類のオーバーレイでも押せます。押し方は、`DashboardWindow` では SteamVR のレーザー、`WorldSpaceWindow` と `DeviceTrackedWindow` ではコントローラーのレイと、そのコントローラーのトリガーです(追跡: #182)。`DashboardWindow` 以外では、押す操作には、そのコントローラーのトリガーを使う点に注意します。
 
 `Button` ウィジェットは、まだありません(追跡: #219)。この手順では、`GestureDetector` と見た目のウィジェットを組み合わせて、押せるボタンと、押すたびに切り替わるトグルを作ります。
 

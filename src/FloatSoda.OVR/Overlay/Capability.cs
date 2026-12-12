@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FloatSoda.OVR.Exceptions;
 using FloatSoda.OVR.Math;
 
@@ -288,7 +288,11 @@ public sealed class OverlayInput(ulong overlayHandle)
 }
 
 /// <summary>Describes where a ray intersected an overlay.</summary>
-/// <param name="UV">The normalized texture coordinate at the hit point.</param>
+/// <param name="UV">
+/// The normalized coordinate at the hit point.
+/// X increases from left to right, and Y increases from top to bottom.
+/// The overlay mouse scale determines the aspect ratio of the rectangle over which these coordinates are normalized.
+/// </param>
 /// <param name="Normal">The surface normal at the hit point.</param>
 /// <param name="Point">The hit point in tracking-space coordinates.</param>
 /// <param name="Distance">The distance from the ray origin to the hit point.</param>
@@ -359,5 +363,35 @@ public sealed class OverlayIntersection(ulong overlayHandle)
         }
 
         return OverlayHit.FromVROverlayIntersectionResults(result);
+    }
+
+    /// <summary>オーバーレイが追従しているデバイスのインデックスを返します。デバイス追従でない場合は null です。</summary>
+    internal uint? GetTrackedDeviceIndex()
+    {
+        var transformType = VROverlayTransformType.VROverlayTransform_Invalid;
+        if (OpenVR.Overlay.GetOverlayTransformType(overlayHandle, ref transformType) != EVROverlayError.None)
+        {
+            return null;
+        }
+
+        if (transformType != VROverlayTransformType.VROverlayTransform_TrackedDeviceRelative)
+        {
+            return null;
+        }
+
+        uint deviceIndex = 0;
+        var transform = new HmdMatrix34_t();
+        if (
+            OpenVR.Overlay.GetOverlayTransformTrackedDeviceRelative(
+                overlayHandle,
+                ref deviceIndex,
+                ref transform
+            ) != EVROverlayError.None
+        )
+        {
+            return null;
+        }
+
+        return deviceIndex;
     }
 }
