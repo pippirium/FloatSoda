@@ -290,7 +290,7 @@ public sealed class OverlayInput(ulong overlayHandle)
 /// <summary>Describes where a ray intersected an overlay.</summary>
 /// <param name="UV">
 /// The normalized coordinate at the hit point.
-/// X increases from left to right, and Y increases from bottom to top.
+/// X increases from left to right, and Y increases from top to bottom.
 /// The overlay mouse scale determines the aspect ratio of the rectangle over which these coordinates are normalized.
 /// </param>
 /// <param name="Normal">The surface normal at the hit point.</param>

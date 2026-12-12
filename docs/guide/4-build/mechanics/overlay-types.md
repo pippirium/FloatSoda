@@ -4,15 +4,15 @@
 
 ## オーバーレイは3種類あり、出る場所と入力の届き方が違う
 
-FloatSoda のオーバーレイは、`DashboardWindow`、`WorldSpaceWindow`、`DeviceTrackedWindow` の3種類です。出る場所と、位置の決め方が違います。押して操作する物も見るだけの物も、置き場所の都合で選びます。押す方法は、ダッシュボードでは SteamVR のレーザー、それ以外ではコントローラーのレイと左トリガーです。
+FloatSoda のオーバーレイは、`DashboardWindow`、`WorldSpaceWindow`、`DeviceTrackedWindow` の3種類です。出る場所と、位置の決め方が違います。押して操作する物も見るだけの物も、置き場所の都合で選びます。押す方法は、ダッシュボードでは SteamVR のレーザー、それ以外ではコントローラーのレイと、そのコントローラーのトリガーです。
 
 | 種類 | 出る場所 | 押して操作できるか | 位置の決め方 |
 | :-- | :-- | :-- | :-- |
 | `DashboardWindow` | SteamVR のダッシュボード | できる(SteamVR のレーザー) | SteamVR が管理する |
-| `WorldSpaceWindow` | ワールドの決まった座標 | できる(左トリガー) | `Position` と `Rotation` |
-| `DeviceTrackedWindow` | コントローラーや HMD のそば | できる(左トリガー) | `Target`、`Offset`、`Rotation` |
+| `WorldSpaceWindow` | ワールドの決まった座標 | できる(コントローラーのトリガー) | `Position` と `Rotation` |
+| `DeviceTrackedWindow` | コントローラーや HMD のそば | できる(コントローラーのトリガー) | `Target`、`Offset`、`Rotation` |
 
-入力の届き方は、種類ごとに経路が違います。ダッシュボードでは、SteamVR がレーザーをマウスイベントとして送ります。それ以外では、`ControllerRayPointerSource` がコントローラーのレイを毎フレーム交差させてポインターの座標を作ります(追跡: #182)。movable オーバーレイ(WorldSpaceWindow・DeviceTrackedWindow)では、押す操作が左トリガーだけです。
+入力の届き方は、種類ごとに経路が違います。ダッシュボードでは、SteamVR がレーザーをマウスイベントとして送ります。それ以外では、`ControllerRayPointerSource` がコントローラーのレイを毎フレーム交差させてポインターの座標を作ります(追跡: #182)。movable オーバーレイ(WorldSpaceWindow・DeviceTrackedWindow)では、押す操作には、そのコントローラーのトリガーを使います。
 
 1つのアプリは、複数のウィンドウを同時に作れます。種類を混ぜてもかまいません。複数のウィンドウを作るときの条件は、次のとおりです。
 
@@ -51,7 +51,7 @@ app.CreateWindow(new WorldSpaceWindow
 });
 ```
 
-この種類でも押せます。`ControllerRayPointerSource` が、コントローラーのレイを毎フレーム交差させます。押すのは左トリガーです(追跡: #182)。時計や字幕のように、見るだけの物にも向いています。
+この種類でも押せます。`ControllerRayPointerSource` が、コントローラーのレイを毎フレーム交差させます。押すときは、そのコントローラーのトリガーを使います(追跡: #182)。時計や字幕のように、見るだけの物にも向いています。
 
 ## 手首などに追従: デバイスに追従させる
 
@@ -69,7 +69,7 @@ app.CreateWindow(new DeviceTrackedWindow
 
 <!-- ※要確認: `Offset` の座標系の向き(コントローラーのどの軸か)。HMD で確かめる -->
 
-この種類でも押せます(追跡: #182)。押し方は、前の節のとおり左トリガーです。手元に常に出しておきたい時計のような物に向いています。
+この種類でも押せます(追跡: #182)。押し方は、前の節のとおり、そのコントローラーのトリガーです。手元に常に出しておきたい時計のような物に向いています。
 
 ## 大きさの決まり方
 
@@ -93,8 +93,8 @@ app.CreateWindow(new WorldSpaceWindow
 
 ## 自分の物に合う種類の選び方
 
-押して操作する物は、置き場所の都合でどの種類でも作れます。押し方は、`DashboardWindow` では SteamVR のレーザー、`WorldSpaceWindow` と `DeviceTrackedWindow` ではコントローラーのレイと左トリガーです。
+押して操作する物は、置き場所の都合でどの種類でも作れます。押し方は、`DashboardWindow` では SteamVR のレーザー、`WorldSpaceWindow` と `DeviceTrackedWindow` ではコントローラーのレイと、そのコントローラーのトリガーです。
 
-`WorldSpaceWindow` と `DeviceTrackedWindow` では、入力が左トリガーだけです(追跡: #182)。できないことの一覧は、[できないこと・まだ使えないもの](../../../reference/limitations.md)にあります。
+`WorldSpaceWindow` と `DeviceTrackedWindow` では、入力には、そのコントローラーのトリガーを使います(追跡: #182)。できないことの一覧は、[できないこと・まだ使えないもの](../../../reference/limitations.md)にあります。
 
 選んだ種類で最初の画面を作るときは、[ボタンやトグルを組み立てる](../screen/build-buttons-toggles.md)に進みます。開発中の見た目の確認には、HMD を被らずに窓へ出せる `DesktopWindow` を使えます([HMD を被らずに確かめる](../input/test-without-hmd.md))。

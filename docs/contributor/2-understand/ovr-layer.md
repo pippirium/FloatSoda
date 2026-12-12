@@ -135,7 +135,7 @@ OpenVR まわりで詰まりやすい点を、症状、原因、取る行動の�
 
 ### movable オーバーレイの入力は、ControllerRayPointerSource から届く
 
-- 症状: movable オーバーレイ(`WorldSpaceWindow` と `DeviceTrackedWindow`)では、`ControllerRayPointerSource` がコントローラーのレイを毎フレーム交差させ、交差 UV と左トリガーの状態から `RawPointerEvent` を発火する
+- 症状: movable オーバーレイ(`WorldSpaceWindow` と `DeviceTrackedWindow`)では、`ControllerRayPointerSource` がコントローラーのレイを毎フレーム交差させ、交差 UV と、そのコントローラーのトリガー状態から `RawPointerEvent` を発火する
 - 注意: `MakeOverlaysInteractiveIfVisible` を立てないため、SteamVR の入力横取り(レーザーの全域ブロック)は起きない(追跡: [#182](https://github.com/sumx21t-3310/FloatSoda/issues/182))
 - 確かめた程度: コードから読んだ。実機では確かめていない
 

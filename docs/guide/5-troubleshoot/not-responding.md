@@ -149,7 +149,7 @@ app.CreateWindow(new DashboardWindow
 
 ## ほかの種類のオーバーレイで試した場合
 
-`WorldSpaceWindow` や `DeviceTrackedWindow` で押せないときは、コントローラーのレイと、レイを当てているコントローラーのトリガーを確かめます。この 2 種類では、`ControllerRayPointerSource` がレイを毎フレーム交差させてポインターの座標を作り、押す操作には、レイを当てているコントローラーのトリガーを使います(追跡: #182)。押しても反応しないときは、レイが当たっているかとトリガーを確認してください。3 種類の違いは [オーバーレイの種類と選び方](../4-build/mechanics/overlay-types.md) にあります。
+`WorldSpaceWindow` や `DeviceTrackedWindow` で押せないときは、コントローラーのレイと、そのコントローラーのトリガーを確かめます。この 2 種類では、`ControllerRayPointerSource` がレイを毎フレーム交差させてポインターの座標を作り、押す操作には、そのコントローラーのトリガーを使います(追跡: #182)。押しても反応しないときは、レイが当たっているかとトリガーを確認してください。3 種類の違いは [オーバーレイの種類と選び方](../4-build/mechanics/overlay-types.md) にあります。
 
 ## それでも直らないとき
 
