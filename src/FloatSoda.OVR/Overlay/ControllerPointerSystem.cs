@@ -1,6 +1,5 @@
-using System.Numerics;
 using System.Runtime.InteropServices;
-using FloatSoda.OVR.Math;
+using System.Text;
 
 namespace FloatSoda.OVR.Overlay;
 
@@ -14,6 +13,10 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
 {
     private static readonly uint ControllerStateSize = (uint)Marshal.SizeOf<VRControllerState_t>();
 
+    private const float LaserPitchUpDegrees = 12f;
+    private static readonly TimeSpan TipTransformRetryInterval = TimeSpan.FromSeconds(2);
+
+    private readonly Dictionary<uint, TipTransformCacheEntry> _tipTransforms = [];
     private bool _wasPressed;
 
     /// <summary>
@@ -45,14 +48,18 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
             return null;
         }
 
-        var matrix = pose.mDeviceToAbsoluteTracking.ToMatrix4x4();
+        var state = new VRControllerState_t();
+        OpenVR.System.GetControllerState(deviceIndex, ref state, ControllerStateSize);
 
-        // OpenVR の行列では列 2 (M?3) が -Z = コントローラー前方
-        var origin = new Vector3(matrix.M41, matrix.M42, matrix.M43);
-        var forward = Vector3.Normalize(new Vector3(-matrix.M13, -matrix.M23, -matrix.M33));
+        var tipPose = GetTipTransform(deviceIndex, ref state);
+        var ray = ControllerRayMath.Create(
+            pose.mDeviceToAbsoluteTracking,
+            tipPose,
+            LaserPitchUpDegrees
+        );
 
         var hit = intersection.TryIntersect(
-            new IntersectionParams(origin, forward, trackingOrigin)
+            new IntersectionParams(ray.Origin, ray.Forward, trackingOrigin)
         );
         if (hit is null)
         {
@@ -60,8 +67,6 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
             return null;
         }
 
-        var state = new VRControllerState_t();
-        OpenVR.System.GetControllerState(deviceIndex, ref state, ControllerStateSize);
         var isPressed = (state.ulButtonPressed & TriggerMask) != 0;
 
         var change = (isPressed, _wasPressed) switch
@@ -74,6 +79,61 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
 
         return new PointerData(hit.Value.UV.X, hit.Value.UV.Y, change);
     }
+
+    private HmdMatrix34_t? GetTipTransform(uint deviceIndex, ref VRControllerState_t state)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (
+            _tipTransforms.TryGetValue(deviceIndex, out var cached)
+            && (cached.Transform.HasValue || now < cached.NextRetryUtc)
+        )
+        {
+            return cached.Transform;
+        }
+
+        var transform = TryGetTipTransform(deviceIndex, ref state);
+        _tipTransforms[deviceIndex] = new TipTransformCacheEntry(
+            transform,
+            transform.HasValue ? DateTimeOffset.MaxValue : now + TipTransformRetryInterval
+        );
+        return transform;
+    }
+
+    private static HmdMatrix34_t? TryGetTipTransform(uint deviceIndex, ref VRControllerState_t state)
+    {
+        var error = ETrackedPropertyError.TrackedProp_Success;
+        var renderModel = new StringBuilder(512);
+        OpenVR.System.GetStringTrackedDeviceProperty(
+            deviceIndex,
+            ETrackedDeviceProperty.Prop_RenderModelName_String,
+            renderModel,
+            (uint)renderModel.Capacity,
+            ref error
+        );
+        if (error != ETrackedPropertyError.TrackedProp_Success || renderModel.Length == 0)
+        {
+            return null;
+        }
+
+        var mode = new RenderModel_ControllerMode_State_t();
+        var componentState = new RenderModel_ComponentState_t();
+        if (
+            !OpenVR.RenderModels.GetComponentState(
+                renderModel.ToString(),
+                "tip",
+                ref state,
+                ref mode,
+                ref componentState
+            )
+        )
+        {
+            return null;
+        }
+
+        return componentState.mTrackingToComponentLocal;
+    }
+
+    private sealed record TipTransformCacheEntry(HmdMatrix34_t? Transform, DateTimeOffset NextRetryUtc);
 
     private static readonly ulong TriggerMask = 1UL << (int)EVRButtonId.k_EButton_SteamVR_Trigger;
 }
