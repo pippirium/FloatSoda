@@ -16,8 +16,17 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
     private const float LaserPitchUpDegrees = 12f;
     private static readonly TimeSpan TipTransformRetryInterval = TimeSpan.FromSeconds(2);
 
+    private static readonly bool PointerLogEnabled =
+        string.Equals(
+            Environment.GetEnvironmentVariable("FLOATSODA_OVR_POINTER_LOG"),
+            "1",
+            StringComparison.Ordinal
+        );
+
     private readonly Dictionary<uint, TipTransformCacheEntry> _tipTransforms = [];
     private bool _wasPressed;
+    private bool _loggedHit;
+    private int _pollCount;
 
     /// <summary>
     /// 指定コントローラーのレイをオーバーレイに向けて交差判定を行い、
@@ -48,8 +57,10 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
             return null;
         }
 
-        if (intersection.GetTrackedDeviceIndex() == deviceIndex)
+        var overlayDeviceIndex = intersection.GetTrackedDeviceIndex();
+        if (overlayDeviceIndex == deviceIndex)
         {
+            Log(device, deviceIndex, null, false, overlayDeviceIndex, false, default, default);
             _wasPressed = false;
             return null;
         }
@@ -67,13 +78,23 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
         var hit = intersection.TryIntersect(
             new IntersectionParams(ray.Origin, ray.Forward, trackingOrigin)
         );
+        var isPressed = (state.ulButtonPressed & TriggerMask) != 0;
+        Log(
+            device,
+            deviceIndex,
+            hit,
+            tipPose.HasValue,
+            overlayDeviceIndex,
+            isPressed,
+            ray.Origin,
+            ray.Forward
+        );
         if (hit is null)
         {
             _wasPressed = false;
             return null;
         }
 
-        var isPressed = (state.ulButtonPressed & TriggerMask) != 0;
 
         var change = (isPressed, _wasPressed) switch
         {
@@ -84,6 +105,33 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
         _wasPressed = isPressed;
 
         return new PointerData(hit.Value.UV.X, hit.Value.UV.Y, change);
+    }
+
+    private void Log(
+        TrackedDevice device,
+        uint deviceIndex,
+        OverlayHit? hit,
+        bool hasTip,
+        uint? overlayDeviceIndex,
+        bool isPressed,
+        System.Numerics.Vector3 origin,
+        System.Numerics.Vector3 forward
+    )
+    {
+        if (!PointerLogEnabled)
+            return;
+
+        var firstHit = hit.HasValue && !_loggedHit;
+        if (!firstHit && ++_pollCount % 120 != 0)
+            return;
+
+        _loggedHit |= hit.HasValue;
+        Console.WriteLine(
+            $"[pointer-raw] device={device}/{deviceIndex} tracked={overlayDeviceIndex?.ToString() ?? "-"} " +
+            $"hit={hit.HasValue} uv={(hit.HasValue ? $"{hit.Value.UV.X:0.###},{hit.Value.UV.Y:0.###}" : "-")} " +
+            $"tip={hasTip} trigger={isPressed} origin={origin.X:0.###},{origin.Y:0.###},{origin.Z:0.###} " +
+            $"forward={forward.X:0.###},{forward.Y:0.###},{forward.Z:0.###}"
+        );
     }
 
     private HmdMatrix34_t? GetTipTransform(uint deviceIndex, ref VRControllerState_t state)
