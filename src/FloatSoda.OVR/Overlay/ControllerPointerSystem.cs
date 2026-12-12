@@ -48,6 +48,12 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
             return null;
         }
 
+        if (intersection.GetTrackedDeviceIndex() == deviceIndex)
+        {
+            _wasPressed = false;
+            return null;
+        }
+
         var state = new VRControllerState_t();
         OpenVR.System.GetControllerState(deviceIndex, ref state, ControllerStateSize);
 

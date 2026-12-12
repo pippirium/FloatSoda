@@ -53,6 +53,31 @@ public class ControllerRayMathTest
         AssertVector(new Vector3(0, 0, -1), ray.Forward);
     }
 
+    [Fact]
+    public void Create_Questの実測tipへレーザー仰角を合成する()
+    {
+        var tip = new HmdMatrix34_t
+        {
+            m0 = 1,
+            m1 = 0,
+            m2 = 0,
+            m3 = -0.0167f,
+            m4 = 0,
+            m5 = 0.7944f,
+            m6 = 0.6074f,
+            m7 = -0.0252f,
+            m8 = 0,
+            m9 = -0.6074f,
+            m10 = 0.7944f,
+            m11 = 0.0247f,
+        };
+
+        var ray = ControllerRayMath.Create(HmdIdentity(), tip, 12f);
+
+        AssertVector(new Vector3(-0.0167f, -0.0252f, 0.0247f), ray.Origin);
+        AssertVector(new Vector3(0, -0.4289618f, -0.9033260f), ray.Forward);
+    }
+
     private static HmdMatrix34_t HmdIdentity()
     {
         var matrix = new HmdMatrix34_t();

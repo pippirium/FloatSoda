@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FloatSoda.OVR.Exceptions;
 using FloatSoda.OVR.Math;
 
@@ -363,5 +363,35 @@ public sealed class OverlayIntersection(ulong overlayHandle)
         }
 
         return OverlayHit.FromVROverlayIntersectionResults(result);
+    }
+
+    /// <summary>オーバーレイが追従しているデバイスのインデックスを返します。デバイス追従でない場合は null です。</summary>
+    internal uint? GetTrackedDeviceIndex()
+    {
+        var transformType = VROverlayTransformType.VROverlayTransform_Invalid;
+        if (OpenVR.Overlay.GetOverlayTransformType(overlayHandle, ref transformType) != EVROverlayError.None)
+        {
+            return null;
+        }
+
+        if (transformType != VROverlayTransformType.VROverlayTransform_TrackedDeviceRelative)
+        {
+            return null;
+        }
+
+        uint deviceIndex = 0;
+        var transform = new HmdMatrix34_t();
+        if (
+            OpenVR.Overlay.GetOverlayTransformTrackedDeviceRelative(
+                overlayHandle,
+                ref deviceIndex,
+                ref transform
+            ) != EVROverlayError.None
+        )
+        {
+            return null;
+        }
+
+        return deviceIndex;
     }
 }
