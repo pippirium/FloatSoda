@@ -53,7 +53,7 @@ public class ControllerRayPointerSourceTest
 
         Assert.All(first.Take(2), e => Assert.NotEqual(RawPointerKind.Leave, e.Kind));
         Assert.Equal(RawPointerKind.Enter, first[0].Kind);
-        Assert.Equal(new Offset(200, 225), first[0].Position);
+        Assert.Equal(new Offset(200, 75), first[0].Position);
         Assert.Equal(RawPointerKind.Move, first[1].Kind);
         Assert.Equal(first[0].Position, first[1].Position);
         Assert.All(second, e => Assert.Equal(RawPointerKind.Move, e.Kind));
@@ -141,18 +141,18 @@ public class ControllerRayPointerSourceTest
         var leave = Assert.Single(second);
         Assert.Equal(RawPointerKind.Leave, leave.Kind);
         Assert.Equal(40d, leave.Position.X, 3);
-        Assert.Equal(270d, leave.Position.Y, 3);
+        Assert.Equal(30d, leave.Position.Y, 3);
 
         // 3番目: b 初ヒット → Enter + Move
         Assert.Equal(RawPointerKind.Enter, third[0].Kind);
         Assert.Equal(360d, third[0].Position.X, 3);
-        Assert.Equal(30d, third[0].Position.Y, 3);
+        Assert.Equal(270d, third[0].Position.Y, 3);
     }
 
     [Theory]
-    [InlineData(0.5f, 1f, 320d, 0d)]
+    [InlineData(0.5f, 1f, 320d, 900d)]
     [InlineData(0.5f, 0.5f, 320d, 450d)]
-    [InlineData(0.5f, 0f, 320d, 900d)]
+    [InlineData(0.5f, 0f, 320d, 0d)]
     [InlineData(0f, 0.5f, 0d, 450d)]
     [InlineData(1f, 0.5f, 640d, 450d)]
     public void Pump_非正方形テクスチャでヒット_交差UVを左上原点のピクセル座標へ変換する(
